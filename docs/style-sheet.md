@@ -2,18 +2,18 @@
 
 **Status: LOCKED as the channel style** on 1 Dec 2026 (IST). The user approved the v4 style frames ("Yep exactly like this!"). **v4 replaces v3.** Do not build new shots with the Blender low-poly sets.
 
-History: v1 flat graph-paper frames were rejected as looking "like PPT". v2 AI-generated 3D was rejected as "too 3D and AI generated, not a stickman". v3 (flat cards in Blender low-poly sets) was rejected on 1 Dec 2026: "No I don't want this type of 3d, it's alright if it's 2d but with good drawings not ppt". The full v3 sheet is kept below as a record, and a copy is in `style-sheet-v3-archive.md`.
+History: v1 flat graph-paper frames were rejected as looking "like PPT". v2 AI-generated 3D was rejected as "too 3D and AI generated, not a stickman". v3 (flat cards in Blender low-poly sets) was rejected on 1 Dec 2026: "No I don't want this type of 3d, it's alright if it's 2d but with good drawings not ppt". The full v3 sheet is kept below as a record. There is no separate `style-sheet-v3-archive.md` in this repo.
 
 ## The look (v4): illustrated 2D
 
-A rich hand-drawn 2D explainer look, in the spirit of Kurzgesagt or Oversimplified / TED-Ed, with richer detail. Everything is drawn in code on an HTML canvas (`style-v4/src/`). No Blender, no 3D renders, and no image models.
+A rich hand-drawn 2D explainer look, in the spirit of Kurzgesagt or Oversimplified / TED-Ed, with richer detail. Everything is drawn in code on an HTML canvas (`engine/vsrc/`). No Blender, no 3D renders, and no image models.
 
 - **Backgrounds:** detailed drawn scenes.
   - **Linework:** confident ink lines that vary in weight and get heavier on the shadow side.
   - **Shading:** layered paint, with cel-shadow crescents, soft gradients, dry-brush texture, hatching and film grain.
   - **Depth:** atmospheric perspective (haze and cooler, lighter values toward the back), glows, rim light, and light shafts.
 - **Depth for motion:** each scene is split into parallax layers (back, mid, character, blurred foreground). The camera moves by sliding and scaling the layers. There is no 3D render, so a shot renders in about 0.2 s per frame.
-- **Characters** (`style-v4/src/chars.js`) follow caesar's stickman rules: a big cream round head (`#FFF8F0`) with a thick brush outline (`#2C2118`), thin stick legs and arms with small round hands, chunky clothes and one signature prop.
+- **Characters** (`engine/vsrc/chars-kit.js`; the earlier Sticky and Babbage cast is still in `engine/vsrc/chars.js`) follow caesar's stickman rules: a big cream round head (`#FFF8F0`) with a thick brush outline (`#2C2118`), thin stick legs and arms with small round hands, chunky clothes and one signature prop.
   - **v4 faces are BIG and expressive:** large outlined eyes with highlights, thick brush brows, a small nose, an open mouth with tongue and teeth, blush, and sweat drops.
   - **Shading on characters:** the head gets one subtle cel crescent plus a scene rim light and is never shaded like a sphere. Clothes get cel shading, folds and a ribbed hem. Every character casts a floor shadow so it sits in the scene.
   - **Expressions:** calm, smug, grin, shock, wow, worried, proud.
@@ -25,21 +25,24 @@ A rich hand-drawn 2D explainer look, in the spirit of Kurzgesagt or Oversimplifi
 
 ## Reference frames (v4)
 
-| File | What it shows |
+The old stills and clips (`style-v4/01-eniac-room.png`, `style-v4/02-babbage-workshop.png`, `style-v4/03-which-was-first.png`, `style-v4/parallax-test.mp4`, `ep01-first-computers/hook-v4.mp4`) are not in this tree. The drawing code they came from is here:
+
+| Code | What it is |
 | --- | --- |
-| `style-v4/01-eniac-room.png` | Sticky holding up a phone in the 1945 ENIAC room: tube racks, dials, patch cables, lamps, an engineer silhouette. |
-| `style-v4/02-babbage-workshop.png` | Babbage's sunlit workshop with the brass Difference Engine. Babbage points, Sticky is amazed. |
-| `style-v4/03-which-was-first.png` | Close-up of shocked Sticky with sweat drops and the "WHICH WAS FIRST?" ticket. |
-| `style-v4/parallax-test.mp4` | 3.5 s parallax camera drift with a blink (rendered in 16 s). |
-| `ep01-first-computers/hook-v4.mp4` | The Episode 1 hook in v4 (18 s, 24 fps, 1280x720, silent). |
+| `engine/vsrc/workshop.js` | Babbage's workshop frame (`frame2`) |
+| `engine/vsrc/ep/sets.js` | rooms and the ENIAC-style panel |
+| `engine/vsrc/chars-kit.js` | the cast the videos draw |
+| `engine/vsrc/ink.js` | brush toolkit |
+| `engine/vsrc/sh/<slug>/` | vertical Short scenes (`p.js`). The slug matches `examples/<slug>` |
+| `engine/vsrc/sb/<slug>/` | 16:9 long-video scenes (`scenes.js`) |
 
 ## Pipeline (v4)
 
-1. Script and storyboard (`ep01-first-computers/script.md`).
-2. Draw the scenes and layers in `style-v4/src/` (`ink.js` toolkit, `chars.js` cast, one file per scene).
-3. Animate in JS: camera keys on the parallax layers, pose and expression switches, blinks, breathing, flicker, dust.
-4. Render with `node style-v4/src/render.mjs <frameN|clip|hook> <out>`. This uses headless Chrome and pipes frames to ffmpeg (H.264, yuv420p).
-5. Add voice (a recorded take or ElevenLabs), Whisper word timings, and captions in the edit. A human reviews every cut.
+1. Write `examples/<slug>/script.src.py` and run `python3 scripts/make_scenes.py examples/<slug>`.
+2. Draw the scenes in `engine/vsrc/sh/<slug>/p.js` (Shorts) or `engine/vsrc/sb/<slug>/scenes.js` (16:9). The brush toolkit is `engine/vsrc/ink.js`. The cast is `engine/vsrc/chars-kit.js`.
+3. Animate in JS: camera keys, pose and expression switches, blinks, breathing. Talk mouths are eased in `engine/vsrc/ep/core.js` and drawn at `MOUTH_SCALE` from `engine/vsrc/chars-kit.js`. `engine/vsrc/sh/smooth.js` is camera drift and idle motion, not the mouth.
+4. Render with `scripts/sticky.sh build examples/<slug>`. That runs `engine/vsrc/render.mjs` in headless Chrome and pipes frames to ffmpeg (H.264, yuv420p).
+5. Voice is Kokoro (`scripts/sticky.sh vo`). Word timings are faster-whisper. Captions are drawn by the renderer. A human reviews every cut.
 
 ## What not to do (v4)
 
@@ -51,6 +54,8 @@ A rich hand-drawn 2D explainer look, in the spirit of Kurzgesagt or Oversimplifi
 ---
 
 # Archive: v3 (superseded by v4)
+
+The folders named below (`style-v3/`, `style-v2/`, `style-frames/`, `ep01-first-computers/`) are the old layout. They are not in this repo. The v4 code that replaced them is under `engine/vsrc/`.
 
 **Status: LOCKED as the channel style** on 30 Nov 2026 (IST), after the v3 workshop stills and the 6-second camera push-in were approved.
 

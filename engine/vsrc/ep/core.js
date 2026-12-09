@@ -1,6 +1,6 @@
 // Episode engine: shots on a timeline, camera, actors with auto blink/breath/pose snaps, labels, captions, SFX events.
 import { INK, rng, lerp, clamp, stroke, shape, fill, ellipsePts, rrect, glow, linGrad, layer, grain, vignette, blotches, smooth, path, dryBrush } from '../ink.js';
-import { drawCharacter } from '../chars-kit.js';
+import { drawCharacter, MOUTH_SCALE } from '../chars-kit.js';
 // Orientation: portrait 9:16 (design space 1080x1920, Shorts) or landscape 16:9 (design space 1920x1080, long videos).
 // render.mjs opens index.html?aspect=landscape|portrait ; index.html sets globalThis.__STICKY_ASPECT before this module loads.
 export const ASPECT = (globalThis.__STICKY_ASPECT === 'landscape') ? 'landscape' : 'portrait';
@@ -72,6 +72,25 @@ export function screen(ctx) { const B = G.base; ctx.setTransform(B[0], B[1], B[2
 
 // ---------- actors ----------
 const BL = [0.55, 1, 1, 0.6, 0.2];
+// How fast the talk mouth chases the viseme. 0.25 is most of the way there in
+// about 8 frames (a third of a second at 24 fps), so the jaw eases instead of snapping.
+const TALK_EASE = 0.25;
+// Old track values. 'wide' and 'O' used to be separate gaping shapes; both now
+// aim at the same modest 'open' and MOUTH_SCALE draws that at about a third.
+const TALK_OPEN = { small: 0.45, open: 1, O: 1, wide: 1 };
+function talkTarget(D, f) {
+  if (!D || !D.mouth || !D.words) return 0;
+  const i = Math.max(0, Math.min(D.mouth.length - 1, Math.round(f)));
+  const speaking = D.words.some((w) => i >= w.f0 && i <= w.f1);
+  if (!speaking) return 0; // rest closed between words, even if the track still says open
+  return TALK_OPEN[D.mouth[i]] || 0;
+}
+function easedTalkOpen(D, f) {
+  const span = 10;
+  let open = talkTarget(D, f - span);
+  for (let k = span - 1; k >= 0; k--) open += (talkTarget(D, f - k) - open) * TALK_EASE;
+  return open;
+}
 export function blinkAuto(f, seed) { const per = 74 + (seed * 37) % 46, d = (f + seed * 13) % per; return d < 5 ? BL[d] : 0; }
 export function hop(d, H = 46) {
   if (d < 0 || d > 20) return null;
@@ -107,11 +126,20 @@ export function actor(ctx, a, t) {
   }
   const seed = a.seed || (a.who.length * 7 + Math.round(a.x));
   const breath = 1 + 0.015 * Math.sin((f / 72) * Math.PI * 2 + seed);
+  // A key's own mouth (ex.mouth) is an explicit override and stays at expression size.
+  // Otherwise talk eases one small 'open' shape. smooth.js does not move the mouth;
+  // half-frames (SMOOTH=1) pass a fractional f through the same ease.
   let mouth = ex.mouth || null;
-  if (a.talk && G.D.mouth[f]) mouth = G.D.mouth[f];
+  let mouthScale = 1;
+  if (!ex.mouth && a.talk && G.D && G.D.mouth) {
+    const open = easedTalkOpen(G.D, f);
+    const scaleK = a.mouthScale == null ? MOUTH_SCALE : a.mouthScale;
+    if (open < 0.2) mouth = 'closed';
+    else { mouth = 'open'; mouthScale = scaleK * open; }
+  }
   ctx.save(); if (alpha < 1) ctx.globalAlpha *= alpha;
   if (a.flip) { ctx.translate(x, 0); ctx.scale(-1, 1); ctx.translate(-x, 0); }
-  drawCharacter(ctx, a.who, { ...o, x, y, R: a.R, pose, pose2, mix, expr, look, blink: a.noBlink ? 0 : Math.max(blinkAuto(f, seed), ex.blink || 0), lift, sx: sx * (a.sx || 1), scaleY: sy * breath, mouth });
+  drawCharacter(ctx, a.who, { ...o, x, y, R: a.R, pose, pose2, mix, expr, look, blink: a.noBlink ? 0 : Math.max(blinkAuto(f, seed), ex.blink || 0), lift, sx: sx * (a.sx || 1), scaleY: sy * breath, mouth, mouthScale });
   ctx.restore();
 }
 

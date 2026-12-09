@@ -44,6 +44,11 @@ const EXPR = {
 export const EXPRESSIONS = Object.keys(EXPR);
 export const MOUTHS = ['closed', 'small', 'open', 'wide', 'O', 'smile'];
 export const POSES = ['idle', 'point', 'hold', 'hips', 'armsUp', 'shrug', 'think', 'run', 'hop', 'phone', 'shock', 'wow'];
+// Talk visemes used to be drawn at full size (open / wide / O), which flapped.
+// 1 keeps that old opening. The default is about a third, so speech is a small
+// mouth instead of a gape. Expression mouths (grin, laugh, shock, wow, ...)
+// are not scaled. A shot can pass mouthScale on the actor to override this.
+export const MOUTH_SCALE = 1 / 3;
 
 export function drawCharacter(ctx, who, o) {
   const S = SPECS[who];
@@ -53,6 +58,8 @@ export function drawCharacter(ctx, who, o) {
   const look = o.look || E.lookDef || [0, 0];
   if (sweat != null) E.sweat = sweat;
   if (o.mouth) E.mouth = o.mouth;
+  // 1 = expression size. The talk path passes MOUTH_SCALE (or less) while speaking.
+  E.mouthScale = o.mouthScale == null ? 1 : o.mouthScale;
   if (o.blush != null) E.blush = o.blush;
   const sh = [-light[0], -light[1]]; // shadow direction (away from light)
   ctx.save();
@@ -485,7 +492,7 @@ function drawFace(ctx, S, R, hc, E, blink, look) {
   }
   // nose
   stroke(ctx, [[cx + R * 0.02 + fx, cy + R * 0.14], [cx + R * 0.08 + fx, cy + R * 0.21], [cx + R * 0.02 + fx, cy + R * 0.25]], { w: R * 0.035, taper: [0.3, 0.3] });
-  drawMouth(ctx, S, R, cx + fx * 0.7, cy + R * 0.45 + fy * 0.5, E.mouth);
+  drawMouth(ctx, S, R, cx + fx * 0.7, cy + R * 0.45 + fy * 0.5, E.mouth, E.mouthScale == null ? 1 : E.mouthScale);
   if (E.sweat && E.sweatScale > 0.01) drawSweat(ctx, R * E.sweatScale, cx + R * 0.88, cy - R * 0.5 + R * 0.06 * (E.sweatScale - 1), E.sweat);
   if (E.tear) {
     const tx = cx - R * 0.5 + fx, ty = eyeY + R * 0.3;
@@ -522,7 +529,15 @@ function mouthFill(ctx, R, pts, tongueY) {
   ctx.restore();
 }
 
-function drawMouth(ctx, S, R, mx, my, kind) {
+// Shrink a filled mouth toward its centre. Y takes the full scale (the jaw);
+// X stays a bit wider so a small opening does not collapse to a dot.
+function scaleOpening(pts, mx, my, scale) {
+  if (scale === 1) return pts;
+  const wx = 0.82 + 0.18 * scale;
+  return pts.map(([x, y]) => [mx + (x - mx) * wx, my + (y - my) * scale]);
+}
+
+function drawMouth(ctx, S, R, mx, my, kind, scale = 1) {
   if (kind === 'closed') { stroke(ctx, [[mx - R * 0.17, my + R * 0.04], [mx, my + R * 0.06], [mx + R * 0.17, my + R * 0.04]], { w: R * 0.05, taper: [0.25, 0.25] }); return; }
   if (kind === 'hmm') { stroke(ctx, [[mx - R * 0.06, my + R * 0.08], [mx + R * 0.1, my + R * 0.06], [mx + R * 0.22, my + R * 0.0]], { w: R * 0.05, taper: [0.25, 0.3] }); return; }
   if (kind === 'sad') { stroke(ctx, [[mx - R * 0.2, my + R * 0.15], [mx - R * 0.08, my + R * 0.04], [mx + R * 0.08, my + R * 0.04], [mx + R * 0.2, my + R * 0.15]], { w: R * 0.055, taper: [0.25, 0.25] }); return; }
@@ -558,6 +573,7 @@ function drawMouth(ctx, S, R, mx, my, kind) {
   if (kind === 'open') pts = smooth([[mx - R * 0.17, my], [mx, my - R * 0.02], [mx + R * 0.17, my], [mx + R * 0.11, my + R * 0.18], [mx, my + R * 0.22], [mx - R * 0.11, my + R * 0.18]], true, 8);
   if (kind === 'wide') pts = smooth([[mx - R * 0.3, my - R * 0.03], [mx, my + R * 0.01], [mx + R * 0.3, my - R * 0.03], [mx + R * 0.2, my + R * 0.16], [mx, my + R * 0.2], [mx - R * 0.2, my + R * 0.16]], true, 8);
   if (kind === 'wow') pts = smooth([[mx - R * 0.22, my], [mx, my - R * 0.03], [mx + R * 0.22, my], [mx + R * 0.14, my + R * 0.28], [mx, my + R * 0.33], [mx - R * 0.14, my + R * 0.28]], true, 8);
+  pts = scaleOpening(pts, mx, my, scale);
   const maxY = Math.max(...pts.map((p) => p[1]));
   mouthFill(ctx, R, pts, maxY - R * 0.02);
   if (kind === 'wide') { ctx.save(); path(ctx, pts); ctx.clip(); fill(ctx, [[mx - R, my - R * 0.2], [mx + R, my - R * 0.2], [mx + R, my + R * 0.05], [mx - R, my + R * 0.05]], '#FFFFFF'); ctx.restore(); }

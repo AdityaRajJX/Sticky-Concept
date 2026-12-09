@@ -1,7 +1,14 @@
 # Generate each scene's VO once with Kokoro (cached: skips scenes whose wav exists and whose text hash matches)
 import json, sys, hashlib, os, soundfile as sf, numpy as np
 from kokoro_onnx import Kokoro
-VOICE = os.environ.get('VOICE', 'am_adam'); SPEED = float(os.environ.get('SPEED', '1.0')); LANG = 'en-us' if VOICE[0] == 'a' else 'en-gb'
+def env_speed():
+    # project.env and scripts/sticky.sh set TTS_SPEED. SPEED is the older name.
+    for key in ('TTS_SPEED', 'SPEED'):
+        raw = os.environ.get(key)
+        if raw is not None and str(raw).strip() != '':
+            return float(raw)
+    return 1.0
+VOICE = os.environ.get('VOICE', 'am_adam'); SPEED = env_speed(); LANG = 'en-us' if VOICE[0] == 'a' else 'en-gb'
 SD = os.environ['SD']; VO = f'{SD}/vo'
 # Kokoro model files: set KOKORO_DIR, default <repo>/models (see scripts/download_models.sh)
 HERE = os.path.dirname(os.path.abspath(__file__))
