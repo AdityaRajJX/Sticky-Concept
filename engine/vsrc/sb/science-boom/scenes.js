@@ -1,0 +1,20 @@
+import * as U1 from './s1.js';
+import * as U2 from './s2.js';
+import * as U3 from './s3.js';
+const B = { '01': U1.b01, '02': U1.b02, '03': U1.b03, '04': U2.b04, '05': U2.b05, '06': U2.b06, '07': U2.b07, '08': U2.b08, '09': U3.b09, '10': U3.b10, '11': U3.b11, '12': U3.b12, '13': U3.b13, '14': U3.b14, '15': U3.b15 };
+// render.mjs dispatcher calls bNN(D), with D loaded from data/sNN.js
+export const b01 = (D) => B['01'](D);
+export const b02 = (D) => B['02'](D);
+export const b03 = (D) => B['03'](D);
+export const b04 = (D) => B['04'](D);
+export const b05 = (D) => B['05'](D);
+export const b06 = (D) => B['06'](D);
+export const b07 = (D) => B['07'](D);
+export const b08 = (D) => B['08'](D);
+export const b09 = (D) => B['09'](D);
+export const b10 = (D) => B['10'](D);
+export const b11 = (D) => B['11'](D);
+export const b12 = (D) => B['12'](D);
+export const b13 = (D) => B['13'](D);
+export const b14 = (D) => B['14'](D);
+export const b15 = (D) => B['15'](D);

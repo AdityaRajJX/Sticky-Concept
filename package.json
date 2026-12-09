@@ -1,0 +1,10 @@
+{
+  "name": "sticky-concept",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Code-drawn stickman explainer and Shorts videos, from script to final MP4.",
+  "dependencies": {
+    "puppeteer-core": "^24.31.0"
+  }
+}
