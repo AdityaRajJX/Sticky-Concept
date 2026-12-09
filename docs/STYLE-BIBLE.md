@@ -1,6 +1,6 @@
 # Sticky Concept: Style Bible (v4, illustrated 2D)
 
-This is the complete recipe for the approved Sticky Concept look. You can hand it to any new AI model or developer and they should be able to reproduce the exact style and pipeline. Every number below comes from the working code in `style-v4/src/` (the approved frames and the Episode 1 hook) and `character-kit-v4/src/` (this kit). The code always wins over this document, so read the source when in doubt.
+This is the complete recipe for the approved Sticky Concept look. You can hand it to any new AI model or developer and they should be able to reproduce the exact style and pipeline. Every number below comes from the working code in `engine/vsrc/` (brush, cast, workshop, and the episode runner in `engine/vsrc/ep/`) and `engine/vsrc/chars-kit.js` (the character kit). The code always wins over this document, so read the source when in doubt.
 
 **One-line summary:** a rich hand-drawn 2D explainer look. Stick characters with big round cream heads and huge expressive faces stand in detailed, painterly, lit backgrounds. The backgrounds are split into parallax layers so the camera can glide. Everything is drawn procedurally in JavaScript on an HTML `<canvas>`, rendered frame by frame in headless Chrome, and encoded with ffmpeg. There are no 3D renders and no AI-generated images.
 
@@ -24,40 +24,35 @@ History: v1 flat graph-paper frames were rejected. v2 AI 3D was rejected. v3 (fl
 
 ## 1. Rendering stack and exact commands
 
-- **Runtime:** Node 24 (`node -v` gives v24.22.1) plus `puppeteer-core`. The packages live in `sticky-concept/character-kit/node_modules`, and each `src/` folder has a `node_modules` symlink to it.
-- **Browser:** system Chrome at `/usr/bin/google-chrome`, launched as `headless: 'new'` with `--no-sandbox --disable-gpu`. No GPU is needed: a 1920x1080 still takes about 0.2–2 s, and a 1280x720 frame of the hook takes about 0.2 s.
-- **Page:** `src/index.html` loads three fonts with `@font-face`, imports `main.js` as an ES module, exposes it as `window.M`, waits for `document.fonts.load(...)`, and then sets `window.ready = true`.
-- **Server:** `src/render.mjs` starts a tiny `http` server on `127.0.0.1:<random port>` that serves `src/` with no cache. It opens the page, waits for `window.ready`, and calls `page.evaluate(() => window.M[fn](...args))`. Every drawing function returns `canvas.toDataURL('image/png')`. Node decodes the base64 and writes the PNG.
-- **Video:** for clips, `render.mjs` calls `<name>Setup()`, which pre-renders the static layers and returns the frame count N. It then calls `<name>Frame(i)` for i = 0..N-1 and pipes each PNG into ffmpeg:
+- **Runtime:** Node 18 or newer plus `puppeteer-core`. Run `npm install` at the repo root. `engine/vsrc/render.mjs` resolves the package from the root `node_modules`.
+- **Browser:** `engine/vsrc/render.mjs` launches Chrome as `headless: 'new'` with `--no-sandbox --disable-gpu`. It uses `CHROME_PATH` if set, otherwise `google-chrome`, `google-chrome-stable`, `chromium`, or `chromium-browser` on `PATH`, otherwise `/usr/bin/google-chrome`, `/usr/bin/chromium`, or the macOS Chrome app path. No GPU is required.
+- **Page:** `engine/vsrc/index.html` loads three fonts with `@font-face`, imports `main.js` as an ES module, exposes it as `window.M`, waits for `document.fonts.load(...)`, and then sets `window.ready = true`. `?aspect=landscape` selects the 16:9 design space. The default is portrait 9:16. `main.js` re-exports the episode entry points in `engine/vsrc/ep/main.js`.
+- **Server:** `engine/vsrc/render.mjs` starts a tiny `http` server on `127.0.0.1:<random port>` that serves `engine/vsrc/` with no cache. It opens the page, waits for `window.ready`, and calls `page.evaluate(() => window.M[fn](...args))`. Every drawing function returns `canvas.toDataURL('image/png')`. Node decodes the base64 and writes the PNG or pipes it to ffmpeg.
+- **Video:** `node render.mjs ep <out.mp4> '["sh-<slug>-NN",width]'` calls `epSetup`, which returns the frame count N, then `epFrame(i)` for i = 0..N-1 and pipes each PNG into ffmpeg. `HI=1` also writes `<out>.hi.mp4` at 48 fps with a half-frame sample between frames. `node render.mjs epStills <outDir> '["sh-<slug>-NN",width,[frames]]'` writes still PNGs.
 
 ```
-ffmpeg -y -f image2pipe -framerate 24 -i - -c:v libx264 -pix_fmt yuv420p -crf 17 -preset slow -movflags +faststart out.mp4
+ffmpeg -y -loglevel error -f image2pipe -framerate 24 -i - -c:v libx264 -pix_fmt yuv420p -crf 16 -preset medium -movflags +faststart out.mp4
 ```
 
-- **Delivery format:** 24 fps. Previews and the hook are 1280x720 (frames are drawn in a 1920x1080 design space and scaled by K = 1280/1920). Stills are 1920x1080. Audio (voice, music, SFX) is muxed later in the edit.
+- **Delivery format:** the scene renderer writes 24 fps. Portrait (`ASPECT=portrait`, `KIND=sh`) draws in a 1080x1920 design space and scales to the requested width (default 1080, so 1080x1920). Landscape (`ASPECT=landscape`, `KIND=sb`) draws in a 1920x1080 design space (default width 1920). `engine/vsrc/ep/core.js` keeps the scale factor `K = width / designWidth`. Voice, music, and SFX are mixed later by `engine/audio/`. The usual entry point is `scripts/sticky.sh`, not `render.mjs` by hand.
 
-Commands:
+Commands (from the repo root, after `npm install`; scene data must already exist under `engine/vsrc/sh/<slug>/data/`):
 
 ```bash
-# style-v4 (scenes + hook)
-cd sticky-concept/style-v4
-node src/render.mjs frame1 01-eniac-room.png
-node src/render.mjs frame2 02-babbage-workshop.png
-node src/render.mjs frame3 03-which-was-first.png
-node src/render.mjs clip parallax-test.mp4        # 84 frames, 3.5 s
-node src/render.mjs hook ../ep01-first-computers/hook-v4.mp4   # 432 frames, 18 s
-DUMP=24 DUMPDIR=/tmp/stills node src/render.mjs hook out.mp4    # also dump every 24th frame as PNG
+cd engine/vsrc
+ASPECT=portrait node render.mjs ep ../../examples/moon-sick-day/scenes/s01.mp4 '["sh-moon-sick-day-01",1080]'
+node render.mjs epStills /tmp/stills '["sh-moon-sick-day-01",360,[0,40,80]]'
 
-# character-kit-v4 (sheets + cutouts), about 30 s total
-cd sticky-concept/character-kit-v4
-./build.sh
-node src/render.mjs sheet sheets/sticky-sheet.png '["sticky"]'    # one sheet
-node src/render.mjs cutouts cutouts/sticky '["sticky"]'           # one cutout set + manifest.json
+# whole Short, back at the repo root
+python3 scripts/make_scenes.py examples/moon-sick-day
+scripts/sticky.sh build examples/moon-sick-day
 ```
+
+The old `style-v4` commands (`frame1`, `frame2`, `frame3`, `clip`, `hook`) and the old `character-kit-v4` commands (`build.sh`, `sheet`, `cutouts`) are not entry points in this tree. `engine/vsrc/workshop.js` still exports `frame2` for the Babbage workshop, and the page only exposes `epSetup`, `epFrame`, `epEvents`, and `epStill`.
 
 ---
 
-## 2. The brush toolkit (`src/ink.js`)
+## 2. The brush toolkit (`engine/vsrc/ink.js`)
 
 Every scene and character is built from these primitives. Reproduce them exactly, because they are what make the look.
 
@@ -91,9 +86,9 @@ Every scene and character is built from these primitives. Reproduce them exactly
 
 ---
 
-## 3. Character construction (`src/chars.js`)
+## 3. Character construction (`engine/vsrc/chars-kit.js`)
 
-`drawCharacter(ctx, who, o)` draws a character with its **feet at (o.x, o.y)**, scaled by **R = head radius in px**. Everything below is a multiple of R, and y is negative going up. See `sheets/character-template.png` for the drawn version.
+`drawCharacter(ctx, who, o)` draws a character with its **feet at (o.x, o.y)**, scaled by **R = head radius in px**. Everything below is a multiple of R, and y is negative going up. The episode runner imports this file. `engine/vsrc/chars.js` is the earlier cast (Sticky and Babbage only) and is what `engine/vsrc/workshop.js` imports. A drawn character-template sheet is not in this tree.
 
 ### Proportions
 - **Head:** ellipse 1.0R x 0.97R, centre at y = −2.95R, so the crown is at −3.92R and the chin at −1.98R. **The head is 2R of the 3.92R total height (51%)**, which is chibi-like.
@@ -124,7 +119,7 @@ Every scene and character is built from these primitives. Reproduce them exactly
   - Thought dots are 3 growing white circles to the upper right.
   - Laugh lines are 2 short tapered ticks on each side of the head.
 
-### Expressions (`EXPR` in chars.js)
+### Expressions (`EXPR` in `engine/vsrc/chars-kit.js`)
 
 `calm, smug, grin, laugh, shock, worried, wow, angry, sad, thinking, proud, shy`
 
@@ -145,7 +140,7 @@ Every scene and character is built from these primitives. Reproduce them exactly
 
 **Lip-sync mouths** (`o.mouth` override): `closed` (M B P), `small` (E I S), `open` (A), `wide` (big or laughing vowels), `O` (O U W), `smile` (rest or end of a line).
 
-### Poses (`armPts` in chars.js)
+### Poses (`armPts` in `engine/vsrc/chars-kit.js`)
 
 `idle, point, hold, hips, armsUp, shrug, think, run, hop, phone, shock, wow`. Key points are in R units (x, y):
 
@@ -261,7 +256,7 @@ In scenes, panel outlines use `max(1.6, panelWidth*0.026)` and get thinner with 
   - Additive (`'lighter'`) glows for tubes, lamps, screens and brass glints.
   - Blurred additive light shafts for sunbeams (`blur 18px`) and a projected window patch on the floor.
   - Dust specks in the beams.
-- **Close-ups and graphic beats (`closeup.js`):**
+- **Close-ups and graphic beats** (there is no separate `closeup.js` in this tree; the rules below are the approved look):
   - A radial burst: 28 alternating wedges of #E25A3C / #D24B30, a centre bloom, halftone dots that grow toward the edges, and edge speed lines.
   - Floating "suspects" behind (mini ENIAC, gears, phone, question marks) drawn through `blur(3px)`.
   - A huge character (R = 360) with impact marks.
@@ -271,7 +266,7 @@ In scenes, panel outlines use `max(1.6, panelWidth*0.026)` and get thinner with 
 ## 8. Parallax and camera system
 
 - **Layer factors:** back **0.35**, mid **0.6**, character **1.0**, front **1.5**. Simple pan: `drawImage(layer, -PAD - cam*factor, 0)`.
-- **Full camera** (`hook.js` `layerXform`): a camera `{cx, cy, z}` in 1920 space.
+- **Full camera** (`camXform` in `engine/vsrc/ep/core.js`): a camera `{cx, cy, z}` in design space.
   - Each layer with factor p gets scale `sL = 1 + (z-1)*p` around the screen centre, translated by `(cam - centre)*p`.
   - `ctx.setTransform(K,0,0,K, shake...)` → `translate(960,540)` → `scale(sL)` → `translate(-lcx,-lcy)`.
   - Zooming makes near layers grow faster than far ones, which produces convincing 2.5D depth with no 3D.
@@ -293,7 +288,7 @@ All animation is plain functions of the frame number `f`. Each frame is redrawn 
   2. **2-frame snap** (kit). Frame 1 uses `pose2` with `mix 0.55`, frame 2 uses `mix 1.15` (overshoot), and then the new pose is held.
 
   Never use slow, floaty tweens on limbs.
-- **Hop (`hook.js` `hop`):** 20 frames in total.
+- **Hop (`hop` in `engine/vsrc/ep/core.js`):** 20 frames in total.
   - 3 frames anticipation squash to `sx 1.07, sy 0.91`.
   - 8 frames airborne: `lift = H*sin(π t)` with H = 40–50 px at R = 146. The figure starts stretched (`0.95/1.08`) and relaxes to 1/1.
   - 4 frames landing squash `1.09/0.9 → 1.02/0.98`.
@@ -301,7 +296,7 @@ All animation is plain functions of the frame number `f`. Each frame is redrawn 
   - Keep `sx*sy ≈ 1`. Legs tuck (`legs:'hop'`) in the air when the character is big on screen.
 - **Pops and graphics:** tickets and text scale from 0.1 to 1.12 with easeInOutCubic over 12 frames, then smoothstep back to 1.0 over 10 frames, with a slight rotation settle and a tiny idle wobble (`1 + 0.008 sin(0.15 f)`). Sweat drops grow from 0.2 to 1.25 to 1.0. A shock pop squashes Sticky from 1.12/0.9 to 0.94/1.07 to 1.
 - **Lip-sync:** take Whisper word timestamps, map each word or syllable to one of the 6 mouths (`closed/small/open/wide/O/smile`), hold each for at least 2 frames, and return to `closed` or `smile` in pauses.
-- **Keying expressions and poses in code:** use a per-character state function over frame ranges, as in `stickyState(f)` in `hook.js`:
+- **Keying expressions and poses in code:** use a per-character state function over frame ranges, as in this `stickyState(f)` pattern. Scenes now pass pose keys into `actor()` from `engine/vsrc/sh/<slug>/p.js` (Shorts) or `engine/vsrc/sb/<slug>/scenes.js` (long videos). There is no `hook.js` in this tree:
 
 ```js
 function stickyState(f) {
@@ -327,7 +322,7 @@ drawCharacter(ctx, 'sticky', { ...EN.STICKY, ...stickyState(f), light, rim, shad
 - **Character scale:** R ≈ 108–150 in wide shots (1920x1080), feet at y ≈ 935–1050, and R = 360 for close-ups. The host sits on a third, and the main subject (machine, guest) takes the other side.
 - **Depth staging:** always include at least one blurred foreground element, a mid-ground character with a cast shadow, and a hazed background.
 - **Eyelines and pointing** lead to the subject. `look` points pupils at the thing being discussed.
-- **Fonts** (in `src/fonts/`):
+- **Fonts** (in `engine/vsrc/fonts/`):
   - **Luckiest Guy:** titles, tickets, signs and plates.
   - **Patrick Hand SC:** small labels, dial numbers and blueprints.
   - **Permanent Marker:** loaded but unused so far, reserved for hand notes.
@@ -350,8 +345,8 @@ Reproduce the approved v4 style EXACTLY, as specified in STYLE-BIBLE.md (attache
   headless Chrome (/usr/bin/google-chrome, --no-sandbox --disable-gpu) and pipe PNGs into
   ffmpeg -f image2pipe -framerate 24 -i - -c:v libx264 -pix_fmt yuv420p -crf 17 -preset slow -movflags +faststart.
 - NO 3D (no Blender/three.js), NO AI-generated images, NO flat "PowerPoint" backgrounds.
-- Reuse ink.js (variable-width brush strokes thicker on the shadow side, cel crescents, dry-brush, glow,
-  grain, quadMap perspective) and chars.js (drawCharacter with R = head radius; head 2R of 3.92R height;
+- Reuse engine/vsrc/ink.js (variable-width brush strokes thicker on the shadow side, cel crescents, dry-brush, glow,
+  grain, quadMap perspective) and engine/vsrc/chars-kit.js (drawCharacter with R = head radius; head 2R of 3.92R height;
   eyes 0.42R x 0.54R at +-0.36R; outline 0.095R; limbs 0.072-0.075R; fist dots 0.085R).
 - Characters: big cream head #FFF8F0, warm ink #2C2118, big expressive faces (calm, smug, grin, laugh, shock,
   worried, wow, angry, sad, thinking), one marker + one prop each, cel-shaded clothes, rim light, cast shadow.
@@ -369,34 +364,32 @@ First show me one 1920x1080 still for approval, then render the clip. Check ever
 ## 12. File map
 
 ```
-sticky-concept/
-  style-sheet.md                     channel style log (v4 locked, history of v1-v3)
-  style-v4/                          APPROVED frames + scene code (do not edit in place)
-    01-eniac-room.png  02-babbage-workshop.png  03-which-was-first.png  parallax-test.mp4
-    src/ ink.js chars.js eniac.js workshop.js closeup.js hook.js main.js render.mjs index.html fonts/
-  ep01-first-computers/hook-v4.mp4   Episode 1 hook in v4 (built from style-v4/src/hook.js)
-  character-kit-v4/                  THIS KIT
-    STYLE-BIBLE.md                   this document
-    README.md                        what is in the kit + how to rebuild
-    build.sh                         rebuild all sheets + cutouts (~30 s)
-    sheets/
-      character-template.png         3840x2160 "how to build a character" template
-      sticky-sheet.png               3840x2400 full character sheets
-      babbage-sheet.png
-      lovelace-sheet.png
-    cutouts/<who>/
-      expressions/  <who>_expr_<name>.png   (12 expressions + 2 blink frames, full body, idle)
-      poses/        <who>_pose_<name>.png   (11 poses)
-      mouths/       <who>_mouth_<name>.png  (6 lip-sync mouths)
-      manifest.json                         size, feet anchor px, R=220 for every file
-      _index.png                            contact sheet (checkerboard = transparent)
-    src/
-      ink.js        brush toolkit (copy of style-v4)
-      chars.js      cast, extended: Lovelace, blank template, laugh/angry/sad/thinking/shy,
-                    lip-sync mouths, hips/armsUp/shrug/think/hold/run/hop, pose2+mix, lean, props
-      sheets.js     template sheet, character sheets, cutout exporter
-      eniac.js workshop.js closeup.js   scene copies (used for the parallax panel)
-      main.js index.html render.mjs fonts/ index_cutouts.py
+docs/STYLE-BIBLE.md                  this document
+docs/style-sheet.md                  channel style log (v4 locked, history of v1-v3)
+engine/vsrc/
+  ink.js                             brush toolkit
+  chars.js                           earlier cast (Sticky, Babbage); imported by workshop.js
+  chars-kit.js                       cast used by scenes: Lovelace, extra expressions and poses,
+                                     lip-sync mouths, pose2+mix, lean, props
+  workshop.js                        Babbage workshop frame (frame2)
+  render.mjs index.html main.js fonts/
+  ep/core.js                         camera (camAt, camXform), hop, actors, captions, SFX
+  ep/sets.js                         rooms and machines, including the ENIAC-style panel
+  ep/props.js ep/cast.js ep/main.js
+  sh/<slug>/p.js                     vertical Short scenes (slug = examples/<slug> folder name)
+  sb/<slug>/scenes.js                16:9 long-video scenes
 ```
 
-**Cutout usage:** every PNG is transparent, drawn at R = 220 px with no cast shadow, and cropped with a 16 px pad. `manifest.json` gives `feet: [x, y]`, the pixel where the character stands. Place that point on the floor, scale by `R_target/220`, and add the cast shadow in the scene. For full control (blinks, look direction, lean, hop), call `drawCharacter` directly instead of using the PNGs.
+Where the old folders went:
+
+| Old path | This tree |
+|---|---|
+| `style-v4/src/ink.js`, `chars.js`, `workshop.js`, `render.mjs`, `index.html`, `fonts/` | `engine/vsrc/` |
+| `style-v4/src/eniac.js`, `closeup.js`, `hook.js` | not separate files. Camera, hop, and actor snaps are `engine/vsrc/ep/core.js`. Machine sets are `engine/vsrc/ep/sets.js`. |
+| `character-kit-v4/src/chars.js` | `engine/vsrc/chars-kit.js` |
+| `character-kit-v4/STYLE-BIBLE.md` | `docs/STYLE-BIBLE.md` |
+| `style-sheet.md` | `docs/style-sheet.md` |
+| `sticky-concept/character-kit/node_modules` | repo-root `node_modules` after `npm install` |
+| `style-v4/*.png`, `ep01-first-computers/`, `character-kit-v4/sheets/`, `character-kit-v4/cutouts/` | not in this tree |
+
+For blinks, look direction, lean, and hop, call `drawCharacter` from `engine/vsrc/chars-kit.js` (the episode runner does this through `actor()` in `engine/vsrc/ep/core.js`). Cutout PNGs and `manifest.json` are not shipped here.
