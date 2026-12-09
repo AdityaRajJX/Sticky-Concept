@@ -234,7 +234,8 @@ A working version of this pattern is `engine/vsrc/sh/moon-sick-day/p.js`.
 
 - **Cues.** `c('some words')` ties a shot to the narration. It throws `cue not found` if those words are not in the scene.
 - **Shots.** `{at, draw(ctx, t), cam, trans, capPos}`. `cam` keys are `[[frame, cx, cy, zoom], ...]` in design-space pixels. `trans: 'whip'` adds a whoosh and smear. The default cut adds a small zoom settle.
-- **Sticky.** `sticky(ctx, t, x, y, R, keys)` with keys `[[frame, pose, expression, look?], ...]`. Expressions include calm, smug, grin, shock, wow, worried, proud, laugh, angry, sad, thinking, shy. `sticky()` sets `talk: true`, so the mouth follows the generated mouth track. Talk openings are drawn at `MOUTH_SCALE` (`1/3` in `engine/vsrc/chars-kit.js`): one eased `open` shape, about a third of the old `open` / `wide` / `O` size, resting closed between words. `engine/vsrc/sh/smooth.js` does not change the mouth. A key that sets its own `mouth` keeps that expression at full size. Pass `mouthScale` on the actor to override the constant. Any character drawn through `actor()` with `talk: true` uses the same mouth.
+- **Sticky.** `sticky(ctx, t, x, y, R, keys)` with keys `[[frame, pose, expression, look?], ...]`. Expressions include calm, smug, grin, shock, wow, worried, proud, laugh, angry, sad, thinking, shy. `sticky()` sets `talk: true`, so the mouth follows the generated mouth track (`closed`, `small`, `open`, `wide`, `O`). A key that sets its own `mouth` overrides the track.
+- **Talking props.** Use `talkMouth(e)` from `engine/vsrc/sh/smooth.js` (re-exported by `sh/lib.js`). `e` is the shot frame (`t.lf`), counted in 24 fps steps, including the half-frames of `SMOOTH=1`. The helper returns an eased value from 0 to `max` (default `0.25`), about 3 open-close cycles a second, with a little wobble so it is not a metronome. Pass `{ max, fps }` to change either. Do not snap a prop with `(e % 8) < 4 ? 0.5 : 0`. `mouth: 0` stays closed.
 - **Portrait safe areas** (from `engine/vsrc/sh/lib.js`): keep key content out of the top ~10% (`y < 192`), the bottom ~20% (`y > 1536`), and the right ~15% (`x > 918`). Captions are centred at `x = 490`, with the bottom line's baseline at `y = 1452`. The standard Sticky spot is `SX = 170`, `SY = 1330`, `SR = 150`.
 
 ### Add a video
@@ -248,7 +249,7 @@ A working version of this pattern is `engine/vsrc/sh/moon-sick-day/p.js`.
 Props are functions that draw on a 2D canvas. Shorts already include `toaster` and `sock` in `engine/vsrc/sh/sprops.js`, `moon` and `elevWall` in `sh/sprops2.js`, and `cloud` in `sh/sprops3.js`. Long-video props for science-boom live in `engine/vsrc/sb/science-boom/props.js`.
 
 1. Add `export function myProp(ctx, x, y, s = 1, o = {}) { ... }` to a props file (`sh/sprops3.js` for a Short, or a `props.js` next to that project's scenes). Use the brush helpers from `engine/vsrc/ink.js` and `engine/vsrc/ep/core.js` (`stroke`, `fill`, `shape`, `ellipsePts`, `rrect`, `glow`).
-2. Import it in the scene file (`import * as R from '../sprops3.js'`) and call `R.myProp(...)` inside a shot's `draw`.
+2. Import it in the scene file (`import * as R from '../sprops3.js'`) and call `R.myProp(...)` inside a shot's `draw`. If the prop talks, pass `mouth: talkMouth(e)` rather than a frame-modulo toggle.
 3. Check it with `scripts/sticky.sh sheet <project>` (stills only).
 
 Line weights, palette, shading, and composition are in `docs/STYLE-BIBLE.md`.
@@ -261,6 +262,7 @@ Line weights, palette, shading, and composition are in `docs/STYLE-BIBLE.md`.
 - `punch2(z)` — eased punch-in that keeps drifting
 - `bob(ctx, e, fn, amp, rate)` / `breathe(ctx, e, x, y, fn)` — idle motion on props and characters
 - `slide(e, at, d, a, b)` — eased move from `a` to `b`
+- `talkMouth(e, { max, fps })` — small eased prop mouth, about 3 cycles a second, max 0.25 unless you pass another `max`
 
 Turn on `SMOOTH=1` in that project's `project.env` so the render writes the 48 fps stream described above.
 

@@ -3,6 +3,7 @@
 import * as C from '../ep/core.js';
 import * as K from '../sk/kit.js';
 export { C, K };
+export { talkMouth } from './smooth.js';
 export const { tag, stampT, bigX, check, raysBG, txt, sfx, arrow, bubble, lerp, clamp, ease, eout, stroke, fill, ellipsePts, rrect, shape, glow, smooth, rng, INK, cached, blotches, linGrad, counter } = C;
 export const W = 1080, H = 1920, PX = 120, PY = 200;
 export const L = (s0) => (f) => f - s0;
