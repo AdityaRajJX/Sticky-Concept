@@ -1,0 +1,24 @@
+# rendered media and intermediates
+*.mp4
+*.mov
+*.wav
+*.mp3
+*.hi.mp4
+projects/*/scenes/
+projects/*/qa/
+examples/*/scenes/
+examples/*/qa/
+examples/*/vo/*.wav
+examples/*/vo/*.hash
+
+# models and caches
+models/
+node_modules/
+__pycache__/
+*.pyc
+.cache/
+
+# uploads / logs
+gofile*.json
+gofile*.sh
+*.log

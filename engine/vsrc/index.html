@@ -1,0 +1,15 @@
+<!doctype html><html><head><style>
+@font-face{font-family:'Luckiest';src:url('/fonts/LuckiestGuy-Regular.ttf')}
+@font-face{font-family:'Marker';src:url('/fonts/PermanentMarker-Regular.ttf')}
+@font-face{font-family:'Patrick';src:url('/fonts/PatrickHandSC-Regular.ttf')}
+body{margin:0;background:#333}</style></head><body>
+<script>
+  // ?aspect=landscape -> 16:9 long videos ; default portrait 9:16 Shorts. Must be set before the modules load.
+  globalThis.__STICKY_ASPECT = new URLSearchParams(location.search).get('aspect') === 'landscape' ? 'landscape' : 'portrait';
+</script>
+<script type="module">
+import * as M from './main.js';
+window.M = M;
+await document.fonts.load('80px Luckiest'); await document.fonts.load('40px Marker'); await document.fonts.load('40px Patrick');
+window.ready = true;
+</script></body></html>

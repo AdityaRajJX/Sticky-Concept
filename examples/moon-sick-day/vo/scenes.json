@@ -1,0 +1,51 @@
+[
+ {
+  "id": "01",
+  "name": "hook",
+  "title": "Sick Moon",
+  "text": "Last night, the moon called in sick. By voicemail. And he sounded awful.",
+  "tts": "Last night, the moon called in sick. By voicemail. And he sounded awful."
+ },
+ {
+  "id": "02",
+  "name": "voicemail",
+  "title": "The Voicemail",
+  "text": "Sticky plays it back. Hey, it's the moon. I've got a cold, a crater, and zero energy. Somebody else has to cover tonight. I'm out of office until Thursday.",
+  "tts": "Sticky plays it back. Hey, it's the moon. I've got a cold, a crater, and zero energy. Somebody else has to cover tonight. I'm out of office until Thursday."
+ },
+ {
+  "id": "03",
+  "name": "dark",
+  "title": "No Moon",
+  "text": "Sunset. Nothing rises. Wolves stare at the sky, confused. The tide forgets which way to go. A werewolf waits in a driveway, fully transformed, with absolutely nothing to do.",
+  "tts": "Sunset. Nothing rises. Wolves stare at the sky, confused. The tide forgets which way to go. A werewolf waits in a driveway, fully transformed, with absolutely nothing to do."
+ },
+ {
+  "id": "04",
+  "name": "cover",
+  "title": "The Cover",
+  "text": "So Sticky steps up. He tapes a dinner plate to a flashlight, the flashlight to a broom, and climbs onto the roof. One round, glowing, slightly greasy moon.",
+  "tts": "So Sticky steps up. He tapes a dinner plate to a flashlight, the flashlight to a broom, and climbs onto the roof. One round, glowing, slightly greasy moon."
+ },
+ {
+  "id": "05",
+  "name": "shift",
+  "title": "Moon Shift",
+  "text": "And it works! The wolves howl. The tide rolls in. An astronaut waves. Sticky even does the phases. Full moon. Half moon. And one very confused banana.",
+  "tts": "And it works! The wolves howl. The tide rolls in. An astronaut waves. Sticky even does the phases. Full moon. Half moon. And one very confused banana."
+ },
+ {
+  "id": "06",
+  "name": "back",
+  "title": "He's Back",
+  "text": "Thursday morning, the real moon returns. He looks at the plate. Then at the banana. Then he whispers: this is the best glow I've ever seen. I quit.",
+  "tts": "Thursday morning, the real moon returns. He looks at the plate. Then at the banana. Then he whispers: this is the best glow I've ever seen. I quit."
+ },
+ {
+  "id": "07",
+  "name": "twist",
+  "title": "Greasy Moon",
+  "text": "So Sticky is the moon now. Permanently. Tonight, if the moon looks a little greasy, with a faint smell of spaghetti, that's him. Follow Sticky Concept for more weird stories.",
+  "tts": "So Sticky is the moon now. Permanently. Tonight, if the moon looks a little greasy, with a faint smell of spaghetti, that's him. Follow Sticky Concept for more weird stories."
+ }
+]
