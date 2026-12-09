@@ -3,7 +3,7 @@ import { C, tag, stampT, txt, arrow, lerp, clamp, eout, stroke, fill, ellipsePts
 import * as P from '../sprops.js';
 import * as Q from '../sprops2.js';
 import * as R from '../sprops3.js';
-import { drift, punch2, bob, breathe, slide, eio } from '../smooth.js';
+import { drift, punch2, bob, breathe, slide, eio, talkMouth } from '../smooth.js';
 let N_ = 0; const shot = (S, at, draw, o = {}) => S.push({ at, cam: o.cam || drift(N_++), trans: o.trans === undefined ? 'whip' : o.trans, draw });
 const box = (ctx, x, y, w, h, a, b, l = 6, r = 24) => P.box(ctx, x, y, w, h, a, b, { r, line: l });
 const home = (ctx, t, k = 'hm') => gradP(ctx, t, k, [[0, '#C8D0E0'], [0.62, '#A8B4CC'], [0.621, '#8A6A4A'], [1, '#5E4630']], [540, 600, 700, '#FFF3DC', 0.25]);
@@ -116,7 +116,7 @@ export function b06(Dt) {
   const c = C.cueMaker(Dt); const S = []; N_ = 0;
   const sn = c('sneezes.', -2), li = c('Lightning.', -2), pw = c('loses power.', -2), lk = c('looks at Sticky.', -2), sh = c('shrugs.', -2), fi = c('gets fired.', -2);
   shot(S, 0, (ctx, t) => { office(ctx, t, 'of11'); const e = t.lf; const l = L(0);
-    const k = e >= sn - 4 ? 1 : 0; cl(ctx, e, 540, 760, 1.2 + (k ? 0.25 : 0), { mood: k ? 'shock' : 'calm', mouth: k ? 0.9 : 0, rain: !k }); txt(ctx, e >= sn ? 'ACHOO!' : '', 540, 360, { size: 160, fill: '#FFE07A', lw: 22 });
+    const k = e >= sn - 4 ? 1 : 0; cl(ctx, e, 540, 760, 1.2 + (k ? 0.25 : 0), { mood: k ? 'shock' : 'calm', mouth: k ? talkMouth(e) : 0, rain: !k }); txt(ctx, e >= sn ? 'ACHOO!' : '', 540, 360, { size: 160, fill: '#FFE07A', lw: 22 });
     tag(ctx, 'ONE DAY...', 540, 230, e, 3, { size: 70, bg: '#FFF3DC', rot: -0.03 });
   });
   shot(S, li, (ctx, t) => { gradP(ctx, t, 'of12', [[0, '#2A2A48'], [1, '#14142A']]); const e = t.lf; const l = L(li);

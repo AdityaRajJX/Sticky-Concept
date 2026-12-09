@@ -62,9 +62,7 @@ for s in scenes:
         nxt = caps[k + 1][0]['f0'] - 2 if k + 1 < len(caps) else N
         hide = min(nxt, c[-1]['f1'] + 14)
         C.append({'show': show, 'hide': hide, 'words': c})
-    # mouth track. closed / small / open only. 'wide' and 'O' gaped, and a null
-    # between words left the expression mouth open. The renderer eases this and
-    # draws it at MOUTH_SCALE (engine/vsrc/chars-kit.js).
+    # mouth track
     hop = 1000
     rms = np.array([np.sqrt(np.mean(au[i * hop:(i + 1) * hop] ** 2)) if i * hop < len(au) else 0 for i in range(N)])
     peak = np.percentile(rms[rms > 0], 95)
@@ -72,15 +70,17 @@ for s in scenes:
     for f in range(N):
         fi = f - LEAD; e = rms[fi] / peak if 0 <= fi < N else 0
         w = next((x for x in words if x['f0'] <= f <= x['f1']), None)
-        if w is None or e < 0.18:
-            m = 'closed'
+        if w is None: m = 'closed' if e > 0.25 else None
+        elif e < 0.12: m = 'closed'
         else:
             letters = re.sub('[^a-z]', '', w['t'].lower()) or 'a'
             p = (f - w['f0']) / max(1, w['f1'] - w['f0'] + 1)
             ch = letters[min(len(letters) - 1, int(p * len(letters)))]
-            if ch in 'mbp': m = 'closed'
-            elif e < 0.45: m = 'small'
+            if e < 0.3: m = 'small'
+            elif ch in 'ouw': m = 'O'
+            elif e > 0.88: m = 'wide'
             else: m = 'open'
+            if m == 'small' and ch in 'mbp': m = 'closed'
         fr.append(m)
     def runs(a):
         o = []
@@ -88,20 +88,13 @@ for s in scenes:
             if o and o[-1][0] == x: o[-1][1] += 1
             else: o.append([x, 1])
         return o
-    r = runs(fr)
-    # Hold a shape for at least 4 frames. Shorter runs fold into a neighbour.
-    i = 0
-    while i < len(r):
-        m, n = r[i]
-        if n < 4 and len(r) > 1:
-            if i > 0:
-                r[i - 1][1] += n
-            else:
-                r[1][1] += n
-            del r[i]
-            continue
-        i += 1
-    fr = [m for m, n in r for _ in range(n)]
+    for _ in range(3):
+        r = runs(fr)
+        for i, (m, n) in enumerate(r):
+            if n == 1:
+                prev = r[i - 1][0] if i > 0 else None; nx = r[i + 1][0] if i + 1 < len(r) else None
+                r[i][0] = prev if prev is not None else (nx if m is not None else 'closed' if (prev or nx) else None)
+        fr = [m for m, n in r for _ in range(n)]
     js = f"export const D = {json.dumps({'id': sid, 'N': N, 'LEAD': LEAD, 'dur': dur, 'words': words, 'caps': C, 'mouth': fr}, separators=(',', ':'))};\n"
     open(f'{DATA}/s{sid}.js', 'w').write(js)
     out_index.append((sid, N, round(dur, 2), len(C)))

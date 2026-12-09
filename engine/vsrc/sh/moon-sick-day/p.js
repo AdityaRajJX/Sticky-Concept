@@ -1,5 +1,5 @@
 // Story 04: The moon called in sick (fast cuts, deadpan night-shift)
-import { C, tag, stampT, bigX, check, txt, sfx, arrow, lerp, clamp, ease, eout, stroke, fill, ellipsePts, rrect, glow, INK, L, sticky, RS, pop, paperP, gradP, rays, SX, SY, SR } from '../lib.js';
+import { C, tag, stampT, bigX, check, txt, sfx, arrow, lerp, clamp, ease, eout, stroke, fill, ellipsePts, rrect, glow, INK, L, sticky, RS, pop, paperP, gradP, rays, SX, SY, SR, talkMouth } from '../lib.js';
 import * as P from '../sprops.js';
 import * as Q from '../sprops2.js';
 const push = (x = 540, y = 960, z = 1.07, d = 70) => [[0, x, y, 1.0], [d, x, y - 20, z]];
@@ -19,11 +19,11 @@ export function b01(Dt) {
     tag(ctx, 'SICK DAY', 540, 280, e, 3, { size: 110, bg: '#B8E08A', rot: -0.04 });
   }, { cam: [[0, 540, 800, 1.0], [40, 540, 780, 1.1]] });
   shot(S, vm, (ctx, t) => { night(ctx, t, 'm1'); const e = t.lf;
-    Q.phone(ctx, 540, 820, 1.35, { lf: e, mood: 'sad', mouth: (e % 8) < 4 ? 0.5 : 0 });
+    Q.phone(ctx, 540, 820, 1.35, { lf: e, mood: 'sad', mouth: talkMouth(e) });
     stampT(ctx, 'VOICEMAIL', 540, 270, e, 3, { size: 110, rot: -0.05, back: true, color: '#2E6A9A' });
   }, { trans: 'whip', cam: punch });
   shot(S, aw, (ctx, t) => { night(ctx, t, 'm1'); const e = t.lf;
-    Q.moon(ctx, 540, 800, 1.5, { mood: 'sad', sick: true, lf: e, mouth: (e % 6) < 3 ? 0.7 : 0.2, rot: Math.sin(e * 0.5) * 0.04 });
+    Q.moon(ctx, 540, 800, 1.5, { mood: 'sad', sick: true, lf: e, mouth: talkMouth(e), rot: Math.sin(e * 0.5) * 0.04 });
     txt(ctx, 'AAH-CHOO', 540, 330, { size: 100, fill: '#B8E08A', lw: 16, rot: 0 });
   }, { trans: 'whip', cam: punch });
   return { N: Dt.N, frame: RS(Dt, S) };
@@ -38,7 +38,7 @@ export function b02(Dt) {
     tag(ctx, 'PLAYING BACK...', 540, 260, e, 3, { size: 66, bg: '#FFF3DC', rot: -0.03 });
   }, { cam: punch });
   shot(S, hey, (ctx, t) => { night(ctx, t, 'm2b'); const e = t.lf;
-    Q.phone(ctx, 540, 860, 1.4, { lf: e, mood: 'sad', mouth: (e % 8) < 4 ? 0.5 : 0 });
+    Q.phone(ctx, 540, 860, 1.4, { lf: e, mood: 'sad', mouth: talkMouth(e) });
     tag(ctx, "HEY, IT'S THE MOON", 540, 250, e, 3, { size: 64, bg: '#FFF3DC', rot: 0.03 });
   }, { trans: 'whip' });
   shot(S, cold, (ctx, t) => { night(ctx, t, 'm2c'); const e = t.lf; const l = L(cold);
@@ -138,7 +138,7 @@ export function b05(Dt) {
     else { Q.moonPhase(ctx, 380, 700, 1.3, 'half', { glow: 1 }); stampT(ctx, 'HALF MOON', 540, 280, e, l(half), { size: 110, rot: 0.05, back: true, color: '#2E6A9A' }); }
   }, { trans: 'whip', cam: punch });
   shot(S, ban, (ctx, t) => { night(ctx, t, 'm5e'); const e = t.lf;
-    Q.banana(ctx, 540, 760, 2.0, -0.2 + Math.sin(e * 0.2) * 0.08, { glow: 0.8, mood: 'shock', mouth: 0.6 });
+    Q.banana(ctx, 540, 760, 2.0, -0.2 + Math.sin(e * 0.2) * 0.08, { glow: 0.8, mood: 'shock', mouth: talkMouth(e) });
     stampT(ctx, 'BANANA\nPHASE', 540, 320, e, 4, { size: 110, rot: -0.05, back: true, color: '#C8A41A' });
   }, { trans: 'whip', cam: punch });
   return { N: Dt.N, frame: RS(Dt, S) };
@@ -157,7 +157,7 @@ export function b06(Dt) {
     tag(ctx, 'THE PLATE...', 540, 300, e, 3, { size: 80, bg: '#FFF3DC', rot: -0.03 }); if (e >= l(banana)) tag(ctx, '...THE BANANA', 540, 420, e, l(banana), { size: 70, bg: '#F6D43A', rot: 0.04 });
   }, { trans: 'whip' });
   shot(S, whisper, (ctx, t) => { night(ctx, t, 'm6c'); const e = t.lf; const l = L(whisper);
-    Q.moon(ctx, 540, 820, 1.3, { mood: 'calm', mouth: (e % 8) < 4 ? 0.3 : 0.1, glow: 1.2 });
+    Q.moon(ctx, 540, 820, 1.3, { mood: 'calm', mouth: talkMouth(e), glow: 1.2 });
     if (e >= l(best)) tag(ctx, 'BEST GLOW\nI HAVE EVER SEEN', 540, 300, e, l(best), { size: 80, bg: '#FFE07A', rot: -0.04 });
   }, { trans: 'whip', cam: [[0, 540, 900, 1.15], [70, 540, 880, 1.0]] });
   shot(S, quit, (ctx, t) => { rays(ctx, t, 'coral'); const e = t.lf;

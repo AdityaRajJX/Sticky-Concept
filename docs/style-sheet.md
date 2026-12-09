@@ -40,7 +40,7 @@ The old stills and clips (`style-v4/01-eniac-room.png`, `style-v4/02-babbage-wor
 
 1. Write `examples/<slug>/script.src.py` and run `python3 scripts/make_scenes.py examples/<slug>`.
 2. Draw the scenes in `engine/vsrc/sh/<slug>/p.js` (Shorts) or `engine/vsrc/sb/<slug>/scenes.js` (16:9). The brush toolkit is `engine/vsrc/ink.js`. The cast is `engine/vsrc/chars-kit.js`.
-3. Animate in JS: camera keys, pose and expression switches, blinks, breathing. Talk mouths are eased in `engine/vsrc/ep/core.js` and drawn at `MOUTH_SCALE` from `engine/vsrc/chars-kit.js`. `engine/vsrc/sh/smooth.js` is camera drift and idle motion, not the mouth.
+3. Animate in JS: camera keys, pose and expression switches, blinks, breathing. Character lip-sync still comes from the mouth track in `actor()`. Talking props use `talkMouth` from `engine/vsrc/sh/smooth.js` (a small eased opening, about 3 cycles a second). Do not snap a prop mouth open and shut with `(e % 8) < 4`.
 4. Render with `scripts/sticky.sh build examples/<slug>`. That runs `engine/vsrc/render.mjs` in headless Chrome and pipes frames to ffmpeg (H.264, yuv420p).
 5. Voice is Kokoro (`scripts/sticky.sh vo`). Word timings are faster-whisper. Captions are drawn by the renderer. A human reviews every cut.
 

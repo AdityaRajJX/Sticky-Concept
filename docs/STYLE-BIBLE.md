@@ -296,6 +296,7 @@ All animation is plain functions of the frame number `f`. Each frame is redrawn 
   - Keep `sx*sy ≈ 1`. Legs tuck (`legs:'hop'`) in the air when the character is big on screen.
 - **Pops and graphics:** tickets and text scale from 0.1 to 1.12 with easeInOutCubic over 12 frames, then smoothstep back to 1.0 over 10 frames, with a slight rotation settle and a tiny idle wobble (`1 + 0.008 sin(0.15 f)`). Sweat drops grow from 0.2 to 1.25 to 1.0. A shock pop squashes Sticky from 1.12/0.9 to 0.94/1.07 to 1.
 - **Lip-sync:** take Whisper word timestamps, map each word or syllable to one of the 6 mouths (`closed/small/open/wide/O/smile`), hold each for at least 2 frames, and return to `closed` or `smile` in pauses.
+- **Talking props:** use `talkMouth(e)` from `engine/vsrc/sh/smooth.js` (also re-exported by `engine/vsrc/sh/lib.js`). It is a small eased opening, 0 to 0.25 by default, about 3 cycles a second, on both 24 fps and the 48 fps smooth path. Do not hard-toggle a mouth with `(e % 8) < 4 ? 0.5 : 0` or leave a talking mouth stuck above 0.25. `mouth: 0` is a closed mouth and stays closed.
 - **Keying expressions and poses in code:** use a per-character state function over frame ranges, as in this `stickyState(f)` pattern. Scenes now pass pose keys into `actor()` from `engine/vsrc/sh/<slug>/p.js` (Shorts) or `engine/vsrc/sb/<slug>/scenes.js` (long videos). There is no `hook.js` in this tree:
 
 ```js
