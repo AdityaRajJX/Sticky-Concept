@@ -97,7 +97,7 @@ One shot that does voiceover and the full build:
 scripts/sticky.sh all examples/moon-sick-day
 ```
 
-Optional, before any audio: `scripts/sticky.sh sheet examples/moon-sick-day` renders six stills per scene from the scene code and tiles them into `examples/moon-sick-day/qa/stills/sheet-01.jpg` (and further sheets if there are more than twelve stills). The sheet step reads the generated `data/sNN.js` files, so it needs a previous `vo` run.
+Optional, and it does not need audio: `scripts/sticky.sh sheet examples/moon-sick-day` renders six stills per scene from the scene code and tiles them into `examples/moon-sick-day/qa/stills/sheet-01.jpg` (twelve stills per sheet, so this Short fills more than one). It only needs each `data/sNN.js` for the frame count. Those files are already in the example projects. A new project does not have them until `vo` writes them.
 
 Outputs in `examples/moon-sick-day/`:
 
@@ -142,7 +142,7 @@ Output: `examples/science-boom/science-boom-horizontal-full.mp4` (1920x1080, 24 
 
 ## project.env
 
-Each project has a `project.env` of plain `KEY=value` lines. `scripts/sticky.sh` sources it and uses these keys. If the file is missing, the shell defaults are the Shorts column (including `SMOOTH=1`).
+Each project has a `project.env` of plain `KEY=value` lines. `scripts/sticky.sh` sources it and uses these keys. If the file is missing, the shell defaults are a portrait Short: `KIND=sh`, `ASPECT=portrait`, `VOICE=am_adam`, `TTS_SPEED=1.0`, `POST_SPEED=1.15`, `SMOOTH=1`, `TIGHTEN=0.2`, `LEAD=2`, `TAIL=3`. The table below is what the three example files actually set. `examples/moon-sick-day` and `examples/science-boom` turn `SMOOTH` off.
 
 | Key | `examples/moon-sick-day` | `examples/science-boom` | `examples/cloud-employee` | Meaning |
 |---|---|---|---|---|
