@@ -22,3 +22,11 @@ __pycache__/
 gofile*.json
 gofile*.sh
 *.log
+
+# never commit video or large media (belt and braces)
+*.mkv
+*.webm
+*.avi
+*.m4v
+*.flac
+*.zip

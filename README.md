@@ -23,6 +23,13 @@ Two formats share one engine:
 
 The project folder name is the slug. It has to match the scene-code folder: `examples/moon-sick-day` goes with `engine/vsrc/sh/moon-sick-day`.
 
+## Guides
+
+- [`docs/GENERATION_GUIDE.md`](docs/GENERATION_GUIDE.md): the full recipe: stack, formats, voice, style, animation rules (including the talking-prop mouth rule), script formulas, QA and delivery checklist.
+- [`docs/CHATBOT_HANDOFF.md`](docs/CHATBOT_HANDOFF.md): a short, paste-ready brief for AI assistants.
+- [`docs/script-library/`](docs/script-library/): the scripts of every video made so far (story Shorts, science Shorts, long explainers, course units).
+- [`docs/metadata-samples/`](docs/metadata-samples/): example titles, descriptions and chapters. [`docs/assets/`](docs/assets/): small thumbnails, character sheets and style frames.
+
 ## Repository layout
 
 ```

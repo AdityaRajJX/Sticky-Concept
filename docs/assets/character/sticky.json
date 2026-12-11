@@ -1,0 +1,49 @@
+{
+  "id": "sticky",
+  "name": "Sticky",
+  "role": "host",
+  "expression": "calm",
+  "pose": "idle",
+  "blink": false,
+  "breath": 0,
+  "head": {
+    "fill": "#FFF8F0",
+    "shadow": "#F0E6D4",
+    "radius": 200,
+    "outline": 22
+  },
+  "outline": {
+    "color": "#2C2118",
+    "brush": 1
+  },
+  "clothes": {
+    "type": "torso",
+    "fill": "#2B6B73",
+    "accent": "#E25A3C",
+    "width": 360,
+    "height": 260,
+    "corner": 78,
+    "outline": 17,
+    "pocket": true
+  },
+  "accessory": {
+    "type": "sticky-cap",
+    "fill": "#E25A3C",
+    "fold": "#F0A08A"
+  },
+  "prop": {
+    "type": "phone"
+  },
+  "features": {
+    "sideburns": false
+  },
+  "palette": {
+    "ink": "#2C2118",
+    "sweat": "#7EB6C9",
+    "paper": "#FFFBF4",
+    "gold": "#C9922A",
+    "hat": "#1A1A1A",
+    "coat": "#2A2C33",
+    "plum": "#6B2D4A"
+  }
+}

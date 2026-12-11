@@ -1,0 +1,28 @@
+TITLE
+Is Your Robot Vacuum an AI Agent? | Unit 2: Intelligent Agents and Problem Solving
+
+DESCRIPTION
+A stickman explainer for Unit 2 of Foundation of AI and Automation: Intelligent Agents and Problem Solving.
+
+We start with a robot vacuum that senses a patch of dirt, decides what to do, and acts — nobody pressed a button for each step. In AI, that's an agent. Then we cover PEAS, the six properties of environments, the five types of agents, problem-solving search (brute force, DFS, BFS, hill climbing, best first, A*, and AO*), and six ways to store knowledge. Built for exam prep, with the important definitions called out along the way.
+
+Hosted by Sticky, from Sticky Concept.
+
+Chapters:
+0:00 Meet the Agent
+0:22 What Is an Agent?
+0:53 Describing a Task: PEAS
+1:18 Six Questions About the World
+1:59 Five Types of Agents
+2:36 The Problem-Solving Agent
+3:01 Search: The Big Picture
+3:41 Depth First Search
+4:15 Breadth First Search
+4:50 Heuristics and Hill Climbing
+5:31 Best First Search and A Star
+6:04 A Star, Step by Step
+6:35 AND-OR Graphs and A O Star
+7:02 Six Ways to Store Knowledge
+7:45 Unit 2 in One Minute
+
+#AI #IntelligentAgents #AStar #PEAS #MachineLearning #ExamPrep #StickyConcept

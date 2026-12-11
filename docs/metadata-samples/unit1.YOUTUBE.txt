@@ -1,0 +1,28 @@
+TITLE
+Can a Machine Really Think? | Unit 1: Introduction to Artificial Intelligence
+
+DESCRIPTION
+A stickman explainer for Unit 1 of Foundation of AI and Automation: Introduction to Artificial Intelligence.
+
+You're chatting through a screen with someone you can't see. Person or machine? That one question started an entire field. In this video we cover what AI is (the four views from Russell and Norvig), the scope of AI and its everyday applications, narrow vs general vs super AI, the history from 1943 to the AI winters and the deep learning era, the Turing Test and Searle's Chinese Room, state space search, problem reduction with AND-OR graphs, the seven components of AI, the general search loop, and how we judge a search algorithm. Built for exam prep, with the important definitions called out along the way.
+
+Hosted by Sticky, from Sticky Concept.
+
+Chapters:
+0:00 Can Machines Think?
+0:22 What Is AI?
+1:02 What AI Covers
+1:22 Three Types of AI
+1:49 The Birth of AI
+2:24 Winters and Comebacks
+2:55 The Deep Learning Era
+3:21 The Turing Test
+3:56 The Chinese Room
+4:38 State Space Search
+5:18 Problem Reduction
+5:45 Seven Parts of AI
+6:21 The Search Loop
+6:48 Judging a Search
+7:12 Unit 1 in One Minute
+
+#AI #ArtificialIntelligence #TuringTest #ChineseRoom #MachineLearning #ExamPrep #StickyConcept
