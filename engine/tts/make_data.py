@@ -65,13 +65,16 @@ for s in scenes:
     # mouth track
     hop = 1000
     rms = np.array([np.sqrt(np.mean(au[i * hop:(i + 1) * hop] ** 2)) if i * hop < len(au) else 0 for i in range(N)])
-    peak = np.percentile(rms[rms > 0], 95)
+    # smooth loudness over 4 frames so dips between syllables do not slam the mouth shut
+    if len(rms): rms = np.convolve(rms, np.ones(4) / 4, mode='same')
+    pos = rms[rms > 0]
+    peak = np.percentile(pos, 95) if len(pos) else 1.0
     fr = []
     for f in range(N):
         fi = f - LEAD; e = rms[fi] / peak if 0 <= fi < N else 0
         w = next((x for x in words if x['f0'] <= f <= x['f1']), None)
         if w is None: m = 'closed' if e > 0.25 else None
-        elif e < 0.12: m = 'closed'
+        elif e < 0.06: m = 'closed'
         else:
             letters = re.sub('[^a-z]', '', w['t'].lower()) or 'a'
             p = (f - w['f0']) / max(1, w['f1'] - w['f0'] + 1)
@@ -80,7 +83,6 @@ for s in scenes:
             elif ch in 'ouw': m = 'O'
             elif e > 0.88: m = 'wide'
             else: m = 'open'
-            if m == 'small' and ch in 'mbp': m = 'closed'
         fr.append(m)
     def runs(a):
         o = []
@@ -91,7 +93,8 @@ for s in scenes:
     for _ in range(3):
         r = runs(fr)
         for i, (m, n) in enumerate(r):
-            if n == 1:
+            # hold every mouth shape for at least 4 frames (~6 changes/sec max); leave None silence runs alone
+            if n <= 3 and m is not None:
                 prev = r[i - 1][0] if i > 0 else None; nx = r[i + 1][0] if i + 1 < len(r) else None
                 r[i][0] = prev if prev is not None else (nx if m is not None else 'closed' if (prev or nx) else None)
         fr = [m for m, n in r for _ in range(n)]
