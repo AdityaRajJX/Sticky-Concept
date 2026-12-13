@@ -80,6 +80,38 @@ export function hop(d, H = 46) {
   if (d < 15) { const t = (d - 11) / 4; return { lift: 0, sx: lerp(1.09, 1.02, t), sy: lerp(0.9, 0.98, t) }; }
   const t = (d - 15) / 5; return { lift: 0, sx: lerp(1.02, 1, ss(t)), sy: lerp(0.98, 1, ss(t)) };
 }
+
+// Calm talk-mouth track. The raw D.mouth track flips shape on letters and loudness dips; this keeps the mouth
+// open through short dips, rounds 'O'/'wide' only when held, and eases to 'small' once per word, so it never changes faster than the speech.
+const MIN_HOLD = 6;
+function calmMouth(D) {
+  if (D._calm) return D._calm;
+  const src = D.mouth || [];
+  const runs = (a) => { const o = []; for (const x of a) { if (o.length && o[o.length - 1][0] === x) o[o.length - 1][1]++; else o.push([x, 1]); } return o; };
+  let r = runs(src.map((m) => m || null));
+  // short wide/O blips become plain 'open'
+  r.forEach((x) => { if ((x[0] === 'wide' || x[0] === 'O') && x[1] < MIN_HOLD) x[0] = 'open'; });
+  r = runs(r.flatMap(([m, n]) => Array(n).fill(m)));
+  for (let pass = 0; pass < 4; pass++) {
+    for (let i = 0; i < r.length; i++) {
+      const [m, n] = r[i];
+      if (m === null || n >= MIN_HOLD) continue;
+      const prev = i > 0 ? r[i - 1][0] : null, next = i + 1 < r.length ? r[i + 1][0] : null;
+      // a short 'closed' or 'small' dip between two speaking shapes keeps the mouth open instead of snapping shut
+      r[i][0] = prev !== null ? prev : next !== null ? next : m;
+    }
+    r = runs(r.flatMap(([m, n]) => Array(n).fill(m)));
+  }
+  const out = r.flatMap(([m, n]) => Array(n).fill(m));
+  // one gentle open-and-ease-closed per word (about 2-3 cycles/sec, slower than the syllable rate):
+  // the last 4 frames of each longer word relax to 'small' so the mouth breathes with the narration, never chatters
+  for (const w of D.words || []) {
+    if (w.f1 - w.f0 < 10) continue;
+    for (let i = w.f1 - 4; i < w.f1; i++) if (out[i] && out[i] !== 'closed') out[i] = 'small';
+  }
+  D._calm = out;
+  return D._calm;
+}
 // a: {who, x, y, R, keys:[[lf, pose, expr, look?, {hop, mouth, prop...}]], talk, seed, flip, enter:{at, kind}, exit, ...drawCharacter opts}
 export function actor(ctx, a, t) {
   const lf = t.lf, f = G.f;
@@ -108,7 +140,7 @@ export function actor(ctx, a, t) {
   const seed = a.seed || (a.who.length * 7 + Math.round(a.x));
   const breath = 1 + 0.015 * Math.sin((f / 72) * Math.PI * 2 + seed);
   let mouth = ex.mouth || null;
-  if (a.talk && G.D.mouth[f]) mouth = G.D.mouth[f];
+  if (a.talk) { const mt = calmMouth(G.D)[Math.floor(f)]; if (mt) mouth = mt; } // floor(f): SMOOTH=1 renders half-frames (f = i + 0.5), which used to miss the track and fall back to the expression mouth every other 48 fps frame
   ctx.save(); if (alpha < 1) ctx.globalAlpha *= alpha;
   if (a.flip) { ctx.translate(x, 0); ctx.scale(-1, 1); ctx.translate(-x, 0); }
   drawCharacter(ctx, a.who, { ...o, x, y, R: a.R, pose, pose2, mix, expr, look, blink: a.noBlink ? 0 : Math.max(blinkAuto(f, seed), ex.blink || 0), lift, sx: sx * (a.sx || 1), scaleY: sy * breath, mouth });
